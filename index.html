@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Vibe Vault packs</title>
+<meta name="claude:search" content="A trading card pack-ripping site prototype. Pick a foil pack from Pokémon, One Piece, Yu-Gi-Oh! or sports, swipe to tear it open in 3D with live sound, then keep, sell back or ship the graded card. Shows every card you can win with its exact odds, plus recent hits, a marketplace, a vault, a daily free pack, levels and leaderboards. Dark, full-screen, phone-first look with sample data and demo money.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d0c0f">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=Montserrat:wght@400;700;900&family=Oswald:wght@300;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="#packs" aria-label="Vibe Vault home"><img src="img/logo.png" alt="Vibe Vault"></a>
+<nav id="nav" aria-label="Main"></nav>
+<div class="acct"><button id="mute" class="ic" aria-label="Sound"></button><button id="wallet" class="wal" aria-label="Balance"><b id="bal"></b><i aria-hidden="true">+</i></button><a class="lvl" id="lvl" href="#rewards" aria-label="Your level"></a></div></header>
+<main id="main">
+<section id="v-packs">
+  <div class="hits" id="ticker" aria-label="Recent hits"></div>
+  <div class="hero" id="hero">
+    <div class="cats scroll" id="cats" role="group" aria-label="Category"></div>
+    <div class="stage" id="stage"><canvas id="gl" aria-hidden="true"></canvas><button class="ar l" id="prev" aria-label="Previous pack"></button><button class="ar r" id="next" aria-label="Next pack"></button></div>
+    <div class="info"><div class="nm"><h1 id="pname"></h1><p id="pmeta"></p></div></div>
+    <div class="buy"><div class="qty" role="group" aria-label="Number of packs"><button id="qm" aria-label="One less">−</button><output id="qn">1</output><button id="qp" aria-label="One more">+</button></div><button id="rip" class="cta"></button></div>
+    <aside class="odds" id="odds" aria-label="Odds"></aside>
+  </div>
+  <div class="band"><div class="hd"><h2>Recent hits</h2><div class="seg" id="hitseg" role="group" aria-label="Sort hits"><button data-h="new" class="on">Live</button><button data-h="top">Biggest</button></div></div><div class="grid cards" id="hitgrid"></div><p class="note">Sample feed. Pulls use each pack’s odds. Values are eBay asking prices from Dec 23, 2026.</p></div>
+  <div class="band"><div class="hd"><h2>All packs</h2><div class="seg" id="sort" role="group" aria-label="Sort packs"><button data-s="pop" class="on">Popular</button><button data-s="lo">Low</button><button data-s="hi">High</button></div></div><div class="grid packs" id="packgrid"></div></div>
+</section>
+<section id="v-market" hidden></section><section id="v-vault" hidden></section><section id="v-rewards" hidden></section>
+</main>
+<footer><img class="logo" src="img/logo.png" alt="Vibe Vault"><button data-d="photos">Card photos</button><button data-d="odds">Odds</button><button data-d="limits">Play limits</button><button data-d="help">Help</button><span class="note">Prototype. Demo money, sample inventory. Not affiliated with any card publisher or league.</span></footer>
+<div id="over" class="over" hidden role="dialog" aria-modal="true" aria-label="Open pack">
+  <div id="ostage" class="ostage"></div><div id="flash"></div>
+  <div class="otop"><button id="oclose" class="ic" aria-label="Close"></button><span id="ocount"></span><button id="ofast" class="chip">Fast</button></div>
+  <div id="hint" class="hint"><i></i></div><button id="otear" class="chip tearb">Swipe or tap to tear</button>
+  <div id="osum" class="osum" hidden></div><div id="res" class="res" aria-live="polite"></div>
+</div>
+<dialog id="dlg"><button id="dx" class="ic" aria-label="Close"></button><div id="dbody"></div></dialog><div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script src="data.js"></script><script src="art.js"></script><script src="emblems.js"></script><script src="cards.js"></script><script src="audio.js"></script><script src="scene.js"></script><script src="app.js"></script>
+</body></html>
