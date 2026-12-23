@@ -17,7 +17,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const lvlAt = n => 100 * n * n, level = () => Math.floor(Math.sqrt(st.xp / 100));
 let cat = 'all', sel = 0, qty = 1, sort = 'pop', hitMode = 'new', vtab = 'cards', board = 'day', mk = { cat:'all', q:'', s:'hi' }, busy = false, hits = [], thumb = {}, gl = false;
 const view = () => PACKS.filter(p => cat === 'all' || p.cat === cat), cur = () => view()[sel];
-const packImg = p => `<img data-p="${p.id}" alt="" ${thumb[p.id] ? `src="${thumb[p.id]}"` : 'src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'360\' height=\'560\'/%3E"'}>`;
+const packImg = p => `<img data-p="${p.id}" alt="" width="360" height="560" decoding="async" ${thumb[p.id] ? `src="${thumb[p.id]}"` : 'src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'360\' height=\'560\'/%3E"'}>`;
 let tT; const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('on'); clearTimeout(tT); tT=setTimeout(()=>t.classList.remove('on'),2200); };
 const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
 
@@ -26,7 +26,7 @@ function drawLevel() { const l=level(), a=lvlAt(l), b=lvlAt(l+1), e=$('#lvl'); e
 function addXp(n) { const a=level(); st.xp+=n; save(); drawLevel(); if (level()>a) { const l=level(); st.bal+=l; money(st.bal); setTimeout(()=>{ toast(`Level ${l}. ${usd(l)} added`); Snd.level(); },900); } }
 
 // ---------- cards & hits ----------
-const cardHTML = (k,o={}) => `<${o.tag||'button'} class="card" style="--t:${o.t||'#8d8a96'}" ${o.attr||`data-card="${k.id}"`}>${o.pre||''}<img src="${slab(k)}" alt="" width="360" height="593"><span class="ti">${esc(k.name)}</span><span>${esc(o.sub||gr(k)+' · '+k.set)}</span><div class="v">${usd(o.price||k.value)}</div>${o.post||''}</${o.tag||'button'}>`;
+const cardHTML = (k,o={}) => `<${o.tag||'button'} class="card" style="--t:${o.t||'#8d8a96'}" ${o.attr||`data-card="${k.id}"`}>${o.pre||''}<img src="${slab(k)}" alt="" width="480" height="791" loading="lazy" decoding="async"><span class="ti">${esc(k.name)}</span><span>${esc(o.sub||gr(k)+' · '+k.set)}</span><div class="v">${usd(o.price||k.value)}</div>${o.post||''}</${o.tag||'button'}>`;
 const hitCard = h => cardHTML(CARD[h.id], { t:TIERS[h.tier].c, sub:`${h.who} · ${PACK[h.pack].name} ${usd(PACK[h.pack].price)}`, attr:`data-pack="${h.pack}"` });
 const hitRow = h => { const k=CARD[h.id]; return `<button class="hit" style="--t:${TIERS[h.tier].c}" data-pack="${h.pack}"><img src="${slab(k)}" alt=""><span><b style="color:#fff">${usd(k.value)}</b><span>${esc(k.name)}</span></span></button>`; };
 function fakeHit() { for (let i=0;i<400;i++) { const p=PACKS[Math.floor(rnd()*PACKS.length)], o=draw(p); if (o.tier>0) return { id:o.card.id, tier:o.tier, pack:p.id, who:HANDLES[Math.floor(rnd()*HANDLES.length)] }; } }
@@ -36,11 +36,11 @@ function pushHit(h) { hits.unshift(h); hits.length=Math.min(hits.length,40); con
 // ---------- packs ----------
 function drawCats() { $('#cats').innerHTML=[{id:'all',name:'All'},...CATS].map(c=>`<button data-c="${c.id}" class="${c.id===cat?'on':''}" aria-pressed="${c.id===cat}">${LOGO[c.id]?`<img class="l-${LOGO[c.id]}" src="img/l-${LOGO[c.id]}.webp" alt="${c.name}">`:c.name}</button>`).join(''); }
 const tiers = p => TIERS.map(t=>({ ...t, p:p.odds.filter(o=>o.tier===t.id).reduce((s,o)=>s+o.p,0) })).filter(t=>t.p).reverse();
-const oddsHTML = p => `<div class="tr">${tiers(p).map(t=>`<div style="--t:${t.c}"><b>${pct(t.p)}</b><span>${t.name}</span></div>`).join('')}</div><div class="list" tabindex="0" aria-label="Cards you can win">${p.odds.map(o=>`<button class="od" style="--t:${TIERS[o.tier].c}" data-card="${o.card.id}"><img src="${slab(o.card)}" alt=""><b>${pct(o.p)}</b><span>${usd(o.card.value)}</span><small>${esc(o.card.name)}</small></button>`).join('')}</div>`;
-function pick(i, quiet) { const l=view(); const n=l.length, loop=n>4; sel=loop?(i%n+n)%n:Math.max(0,Math.min(n-1,i)); const p=cur(); document.documentElement.style.setProperty('--c',p.c); document.documentElement.style.setProperty('--d',p.d);
+const oddsHTML = p => `<div class="tr">${tiers(p).map(t=>`<div style="--t:${t.c}"><b>${pct(t.p)}</b><span>${t.name}</span></div>`).join('')}</div><div class="list" tabindex="0" aria-label="Cards you can win">${p.odds.map(o=>`<button class="od" style="--t:${TIERS[o.tier].c}" data-card="${o.card.id}"><img src="${slab(o.card)}" alt="" width="480" height="791" loading="lazy" decoding="async"><b>${pct(o.p)}</b><span>${usd(o.card.value)}</span><small>${esc(o.card.name)}</small></button>`).join('')}</div>`;
+function pick(i, quiet, dragging) { const l=view(); const n=l.length, loop=n>4; sel=loop?(i%n+n)%n:Math.max(0,Math.min(n-1,i)); const p=cur(); document.documentElement.style.setProperty('--c',p.c); document.documentElement.style.setProperty('--d',p.d);
   $('#pname').textContent=p.name; $('#pmeta').textContent=`${CATS.find(c=>c.id===p.cat).name} · ${p.vol} · ${usd(p.min)} to ${usd(p.max)}`;
-  $('#odds').innerHTML=oddsHTML(p); $('#odds .list').scrollLeft=0;
-  $('#prev').disabled=!loop&&sel===0; $('#next').disabled=!loop&&sel===n-1; drawBuy(); if (gl) Stage.go(sel); else fallback(); if (!quiet) Snd.swipe(); }
+  if (!dragging) { $('#odds').innerHTML=oddsHTML(p); $('#odds .list').scrollLeft=0; } // rebuilt once, on release
+  $('#prev').disabled=!loop&&sel===0; $('#next').disabled=!loop&&sel===n-1; drawBuy(); if (gl) Stage.go(sel); if (!gl||$('.fall')) fallback(); if (!quiet) Snd.swipe(); }
 function fallback() { let f=$('.fall'); if (!f) { f=document.createElement('img'); f.className='fall'; $('#stage').append(f); } f.src=thumb[cur().id]||''; }
 function drawBuy() { const p=cur(); $('#qn').textContent=qty; $('#qm').disabled=qty<2; $('#qp').disabled=qty>9; $('#rip').textContent=`Rip ${usd(p.price*qty)}`; }
 function drawPacks() { const l=[...PACKS]; if (sort!=='pop') l.sort((a,b)=>sort==='lo'?a.price-b.price:b.price-a.price); $('#packgrid').innerHTML=l.map(p=>`<button class="pack" style="--pc:${p.c};--pd:${p.d}" data-pack="${p.id}">${packImg(p)}<i class="peek" aria-hidden="true"></i><div><span><h3>${p.name}</h3><img class="lg l-${LOGO[p.cat]}" src="img/l-${LOGO[p.cat]}.webp" alt="${CATS.find(c=>c.id===p.cat).name}"></span><b>${usd(p.price)}</b></div></button>`).join(''); $$('#packgrid .pack').forEach(b=>FAN?b.addEventListener('pointerenter',()=>{ fanOut(b); }):seen.observe(b)); }
@@ -68,7 +68,7 @@ async function loadPhotos() { try { const s=(await db()).transaction('photos').o
 const norm=s=>s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g,'');
 async function addPhotos(files,only) { let n=0; const miss=[]; for (const f of files) { const b=norm(f.name.replace(/\.[^.]+$/,'')), k=only?CARD[only]:CARDS.filter(k=>b.includes(norm(k.name))).sort((x,y)=>(b.includes(norm(y.set))-b.includes(norm(x.set)))||y.name.length-x.name.length)[0]; if (!k) { miss.push(f.name); continue; }
     try { const im=await createImageBitmap(f), s=Math.min(1,1100/im.height), c=cv(Math.round(im.width*s),Math.round(im.height*s)); c.getContext('2d').drawImage(im,0,0,c.width,c.height); const bl=await new Promise(r=>c.toBlob(r,'image/webp',.9)); PHOTO[k.id]=c; delete slabURL[k.id]; n++; try { (await db()).transaction('photos','readwrite').objectStore('photos').put(bl,k.id); } catch {} } catch { miss.push(f.name); } }
-  if (n) { if (gl) { Stage.refresh(); for (const p of PACKS) await Stage.thumbs([p],put); } $('#ticker').innerHTML=hits.slice(0,12).map(hitRow).join(''); pick(sel,true); route0(); } toast(n?`${n} photo${n>1?'s':''} added`:'No card matched'); return miss; }
+  if (n) { $('#ticker').innerHTML=hits.slice(0,12).map(hitRow).join(''); pick(sel,true); route0(); } toast(n?`${n} photo${n>1?'s':''} added`:'No card matched'); return miss; }
 const put=(p,u)=>{ thumb[p.id]=u; $$(`img[data-p="${p.id}"]`).forEach(i=>i.src=u); if (!gl&&cur().id===p.id) fallback(); };
 
 // ---------- market / vault / rewards ----------
@@ -96,6 +96,7 @@ function buyRip(p,n,free) {
   if (st.limit && st.spent+cost>st.limit) { toast('Daily limit reached'); return DLG.limits(); }
   if (cost>st.bal) { DLG.wallet(); return toast('Not enough balance'); }
   st.spent+=cost; const pulls=Array.from({length:n},()=>draw(p));
+  pulls.forEach(o=>getImg(slab(o.card)).catch(()=>{}));
   // Cards are saved to the vault right away, so closing mid-rip never loses one.
   rip={ p, n, free, i:0, pulls:pulls.map(o=>({ ...o, u:st.uid++ })) }; rip.pulls.forEach(o=>st.vault.push({ u:o.u, id:o.card.id }));
   money(st.bal-cost); addXp(cost*10||50); busy=true;
@@ -108,7 +109,7 @@ function nextPack() { const o=$('#over'), x=rip.pulls[rip.i]; o.classList.remove
 async function tearNow() { if (!rip||rip.state!=='sealed') return; rip.state='auto'; const d=st.fast?.22:.42; Snd.tear(.9); await Stage.auto(d*(1-Stage.t)+.05); if (rip) opened(); }
 async function opened() { const me=rip, i=me.i, x=me.pulls[i], f=st.fast, live=()=>rip===me&&me.i===i&&me.state==='open'; me.state='open'; $('#hint').classList.add('off'); $('#otear').classList.add('off'); Snd.pop(); buzz(25);
   await Stage.release(f); if (!live()) return;
-  const d=f?.12:[.35,.6,1.15,1.9][x.tier]; if (!f) Snd.riser(d,x.tier); await Stage.suspense(d); if (!live()) return;
+  const d=f?.12:[.35,.6,1.15,1.9][x.tier]; if (!f) Snd.riser(d,x.tier); await Stage.suspense(d); await Stage.cardReady; if (!live()) return;
   buildRes(); Snd.flip(); await Stage.flip(f); if (!live()) return; $('#over').classList.add('rev'); $('#flash').classList.remove('go'); void $('#flash').offsetWidth; if (x.tier) $('#flash').classList.add('go'); Snd.reveal(x.tier); buzz([[12],[30],[40,40,60],[60,40,60,40,200]][x.tier]); if (x.tier>2) Stage.rain();
   await wait(f?120:x.tier>1?650:280); if (live()) showRes(); }
 function fitCard() { if (gl) Stage.fit($('.otop').getBoundingClientRect().bottom+12,$('#res').offsetHeight-14); }
@@ -135,10 +136,16 @@ ov.addEventListener('pointerup',up); ov.addEventListener('pointercancel',up);
 
 // hero: swipe between packs, tilt with the pointer, tap to rip
 const sg=$('#stage'); let hd=null;
-sg.addEventListener('pointerdown',e=>{ if (!e.target.closest('.ar')) hd={ x:e.clientX, y:e.clientY }; });
-sg.addEventListener('pointermove',e=>{ const r=sg.getBoundingClientRect(); if (gl) Stage.point((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); });
-sg.addEventListener('pointerup',e=>{ if (!hd) return; const dx=e.clientX-hd.x; if (Math.abs(dx)>36) pick(sel-Math.sign(dx)); else if (Math.abs(dx)<8) { const r=sg.getBoundingClientRect(), q=(e.clientX-r.left)/r.width; q<.3?pick(sel-1):q>.7?pick(sel+1):buyRip(cur(),qty); } hd=null; });
-sg.addEventListener('pointercancel',()=>hd=null); sg.addEventListener('pointerleave',()=>{ if (gl) Stage.point(0,0); });
+sg.addEventListener('pointerdown',e=>{ if (hd||e.button||e.target.closest('.ar')) return; const moving=gl&&Stage.moving; hd={ id:e.pointerId, x:e.clientX, m:0, moving, sel, p0:gl?Stage.grab():0, tr:[[e.timeStamp,e.clientX]] }; sg.setPointerCapture(e.pointerId); sg.classList.add('held'); });
+sg.addEventListener('pointermove',e=>{ const r=sg.getBoundingClientRect(); if (gl) Stage.point((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1)); if (!hd||e.pointerId!==hd.id) return;
+  const dx=e.clientX-hd.x; hd.m=Math.max(hd.m,Math.abs(dx)); hd.tr.push([e.timeStamp,e.clientX]); while (hd.tr.length>2&&e.timeStamp-hd.tr[0][0]>90) hd.tr.shift(); if (!gl) return;
+  const n=view().length, i=Stage.drag(hd.p0-dx/Stage.packPx), k=n>4?(i%n+n)%n:Math.max(0,Math.min(n-1,i)); if (k!==sel) { pick(k,true,true); buzz(4); } });
+function letGo(e) { if (!hd||e.pointerId!==hd.id) return; const h=hd; hd=null; sg.classList.remove('held'); const dx=e.clientX-h.x;
+  if (!gl) { if (e.type==='pointerup') { if (Math.abs(dx)>36) pick(sel-Math.sign(dx)); else if (h.m<8) buyRip(cur(),qty); } return; }
+  const [t0,x0]=h.tr[0], [t1,x1]=h.tr[h.tr.length-1], v=e.type==='pointerup'&&h.m>=8&&e.timeStamp-t1<70&&t1>t0?-(x1-x0)/(t1-t0)*1000/Stage.packPx:0;
+  const i=Stage.drop(v); if (h.m<8&&e.type==='pointerup'&&!h.moving) { const r=sg.getBoundingClientRect(), q=(e.clientX-r.left)/r.width; return q<.3?pick(sel-1):q>.7?pick(sel+1):buyRip(cur(),qty); }
+  pick(i,true); if (sel!==h.sel) Snd.swipe(); }
+sg.addEventListener('pointerup',letGo); sg.addEventListener('pointercancel',letGo); sg.addEventListener('pointerleave',()=>{ if (gl) Stage.point(0,0); });
 
 // ---------- events ----------
 document.addEventListener('pointerdown',()=>Snd.init(),{ once:true });
@@ -168,15 +175,13 @@ function mute() { $('#mute').innerHTML=st.mute?I.off:I.on; $('#mute').setAttribu
 async function boot() {
   $('#nav').innerHTML=['packs','market','vault','rewards'].map(k=>`<a href="#${k}">${I[k]}<span>${k[0].toUpperCase()+k.slice(1)}</span></a>`).join('');
   $('#prev').innerHTML=I.l; $('#next').innerHTML=I.r; $('#oclose').innerHTML=$('#dx').innerHTML=I.x; $('#ofast').classList.toggle('on',st.fast); Snd.set(!st.mute); mute(); $('#bal').textContent=usd(st.bal); drawLevel(); drawCats();
-  await Promise.all([loadAssets(),loadPhotos()]);
-  await Promise.race([Promise.all(['900 40px Archivo','900 40px Montserrat','400 40px Montserrat','700 40px Montserrat','700 40px Oswald','300 40px Oswald'].map(f=>document.fonts.load(f))).catch(()=>{}),wait(1500)]);
+  await loadPhotos(); PACKS.forEach(p=>thumb[p.id]=`pre/t-${p.id}.webp`);
   for (let i=0;i<16;i++) hits.push(fakeHit());
-  $('#ticker').innerHTML=hits.slice(0,12).map(hitRow).join(''); drawPacks();
-  try { Stage.init($('#gl')); gl=true; Stage.mount($('#stage')); Stage.setList(view(),0); } catch (err) { console.warn('3D off:',err); }
-  pick(0,true); route();
-  if (gl) { new IntersectionObserver(([e])=>Stage.see(e.isIntersecting)).observe($('#stage')); for (const p of [PACK.spark,...PACKS.filter(p=>p.id!=='spark')]) { while (busy) await wait(400); await Stage.thumbs([p],put); } Stage.start(); }
-  else PACKS.forEach(p=>put(p,drawPack(p).toDataURL('image/webp',.8)));
-  for (const k of CARDS) { while (busy) await wait(400); slab(k); await wait(0); }
+  $('#ticker').innerHTML=hits.slice(0,12).map(hitRow).join(''); drawPacks(); pick(0,true); route();
+  // The page is usable now with a still pack; 3D takes over once its textures are in.
+  await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  try { Stage.init($('#gl')); gl=true; Stage.mount($('#stage')); Stage.setList(view(),sel); new IntersectionObserver(([e])=>Stage.see(e.isIntersecting)).observe($('#stage')); await Stage.heroReady(); Stage.start(); $('.fall')?.remove(); } catch (err) { gl=false; console.warn('3D off:',err); }
+  if (gl) (window.requestIdleCallback||(f=>setTimeout(f,600)))(async()=>{ Stage.warm(); if (navigator.connection?.saveData) return; for (const p of PACKS) { while (busy) await wait(400); await printOf(p); } });
   const live=()=>{ if (!document.hidden) pushHit(fakeHit()); setTimeout(live,3500+Math.random()*4500); }; setTimeout(live,3000);
 }
 boot();

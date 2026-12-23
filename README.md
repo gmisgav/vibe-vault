@@ -15,6 +15,7 @@ Then open http://localhost:8000. Three.js and the fonts load from a CDN.
 - `data.js`: categories, cards, packs and the odds solver (90% average return)
 - `cards.js`: graded card drawing
 - `art.js`, `emblems.js`: pack printing
+- `pre/`: every card and pack painted ahead of time, so phones only download them. After changing art or data run `python3 tools/bake.py` (needs Playwright)
 - `scene.js`: 3D stage and pack opening
 - `audio.js`: synthesised sounds
 - `app.js`, `style.css`, `index.html`: the interface

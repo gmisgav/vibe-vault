@@ -55,4 +55,10 @@ function foilMaps(){ // crease height field -> normal map, shared by every pack
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){ const a=H[y*w+Math.min(w-1,x+1)]-H[y*w+Math.max(0,x-1)], b=H[Math.min(h-1,y+1)*w+x]-H[Math.max(0,y-1)*w+x], n=1/Math.hypot(a*.5,b*.5,1), i=(y*w+x)*4; im.data[i]=(-a*.5*n*.5+.5)*255; im.data[i+1]=(b*.5*n*.5+.5)*255; im.data[i+2]=(n*.5+.5)*255; im.data[i+3]=255; }
   g.putImageData(im,0,0); return c; }
 
-const slabURL={}; const slab = k => slabURL[k.id] ??= drawSlab(k,320).toDataURL('image/webp',.86);
+// Everything above is painted ahead of time by bake.py into pre/. It only runs in the browser for the owner's
+// own card photos, or if a baked file is missing.
+const slabURL={}; const slab = k => PHOTO[k.id] ? slabURL[k.id] ??= drawSlab(k,480).toDataURL('image/webp',.86) : `pre/${k.id}.webp`;
+const getImg = u => new Promise((r,j)=>{ const i=new Image(); i.onload=()=>i.decode().catch(()=>{}).then(()=>r(i)); i.onerror=j; i.src=u; });
+let drawKit; const loadDraw = () => drawKit ??= (async()=>{ const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Oswald:wght@300;700&display=swap'; await new Promise(r=>{ l.onload=l.onerror=r; document.head.append(l); }); await Promise.all([loadAssets(),...['900 40px Archivo','600 40px Archivo','700 40px Montserrat','700 40px Oswald','300 40px Oswald'].map(f=>document.fonts.load(f).catch(()=>{}))]); })();
+const PIC={}, wait4={}; const printOf = p => wait4[p.id] ??= getImg(`pre/p-${p.id}.webp`).catch(async()=>{ await loadDraw(); return drawPack(p); }).then(i=>PIC[p.id]=i);
+const faceOf = k => getImg(slab(k)).catch(async()=>{ await loadDraw(); return drawSlab(k,480); });
